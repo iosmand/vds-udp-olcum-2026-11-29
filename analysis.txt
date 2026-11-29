@@ -1,0 +1,15 @@
+Idle baseline, 30 s, no test running: {'nic_rx_packets': 1336, 'nic_rx_errors': 0, 'nic_rx_dropped': 15, 'nic_rx_missed': 0, 'udp_InDatagrams': 23, 'udp_InErrors': 0, 'udp_RcvbufErrors': 0, 'softnet_drops': 0, 'ethtool_rx_missed_errors': 0, 'ethtool_rx_no_buffer_count': 0}
+
+test                           sent     lost  lost% arrived/s   nic_rx   udp_in drops*
+01-udp-in-500pps-1200B         5001        0    0.0       499     5629     5052      0
+02-udp-in-1000pps-1200B       10001        0    0.0       999    10620    10005      0
+03-udp-in-1500pps-1200B       15001        0    0.0      1498    15587    15002      0
+04-udp-in-2000pps-1200B       20002     3495   17.5      1648    17121    16508      0
+05-udp-in-3000pps-1200B       30003    13485   44.9      1649    17102    16513      0
+06-udp-in-5000pps-1200B       50005    41242   82.5       874     9514     8785      0
+07-udp-in-3000pps-200B        30002    13486   45.0      1650    17208    16516      0
+08-udp-out-5000pps-1200B      50078        0    0.0      5007      618       14      0
+09-tcp-in                         -        -      -         -   199156       13      0   TCP 124.7 Mbit/s
+
+* drops = NIC rx_errors + rx_missed + ethtool rx_missed_errors/rx_no_buffer_count + UDP InErrors + RcvbufErrors + softnet backlog drops (all on the server).
+  nic_rx_dropped is left out: it also moves when idle (unknown protocol frames).

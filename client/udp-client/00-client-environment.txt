@@ -1,0 +1,29 @@
+## date (UTC, client clock)
+2026-11-29T17:45:17.205894332Z
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+Linux i0m 7.3.6-1-cachyos #1 SMP PREEMPT_DYNAMIC Mon, 23 Nov 2026 14:40:34 +0000 x86_64 GNU/Linux
+iperf 3.22.1 (cJSON 1.7.15)
+Linux i0m 7.3.6-1-cachyos #1 SMP PREEMPT_DYNAMIC Mon, 23 Nov 2026 14:40:34 +0000 x86_64
+Optional features available: CPU affinity setting, IPv6 flow label, SCTP, TCP congestion algorithm setting, sendfile / zerocopy, socket pacing, authentication, bind to device, support IPv4 don't fragment, POSIX threads, GSO/GRO support
+## route to 89.251.18.56
+89.251.18.56 via 192.168.20.1 dev enp11s0 src 192.168.20.159 uid 1000 
+    cache 
+## path
+ 1?: [LOCALHOST]                      pmtu 1500
+ 1:  192.168.20.1                                          0.431ms 
+ 1:  192.168.20.1                                          0.379ms 
+ 2:  192.168.20.1                                          0.362ms pmtu 1492
+ 2:  46.197.153.1                                          1.680ms 
+ 3:  172.25.35.154                                         2.169ms 
+ 4:  172.25.35.250                                        10.275ms 
+ 5:  172.25.99.14                                         15.650ms 
+ 6:  10.253.5.137                                         10.405ms 
+ 7:  10.252.6.198                                        2944.628ms 
+ 8:  10.253.5.54                                          16.666ms 
+ 7:  10.252.6.198                                        2585.396ms 
+10:  no reply
+11:  no reply
+12:  89.251.18.56                                         10.613ms reached
+     Resume: pmtu 1492 hops 12 back 12 

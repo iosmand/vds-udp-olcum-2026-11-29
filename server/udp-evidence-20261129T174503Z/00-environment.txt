@@ -1,0 +1,237 @@
+## date (UTC, server clock)
+2026-11-29T17:45:03.007425377Z
+## clock sync
+Timezone=Europe/Istanbul
+CanNTP=yes
+NTP=yes
+NTPSynchronized=yes
+## host
+Failed to query product UUID, ignoring: Access denied
+Failed to query hardware serial, ignoring: Access denied
+ Static hostname: 89-251-18-56.verisunucu.net
+       Icon name: computer-vm
+         Chassis: vm 🖴
+      Machine ID: 8b801604cc864cafbdd9c0b39601620b
+         Boot ID: c9a7471feed342e5a351ee2b0280fb02
+    AF_VSOCK CID: 2193100069
+  Virtualization: vmware
+Operating System: Debian GNU/Linux 13 (trixie)
+          Kernel: Linux 6.12.118+deb13-amd64
+    Architecture: x86-64
+ Hardware Vendor: VMware, Inc.
+  Hardware Model: VMware Virtual Platform
+Firmware Version: 6.00
+   Firmware Date: Thu 2020-11-12
+    Firmware Age: 6y 2w 3d
+Linux 89-251-18-56.verisunucu.net 6.12.118+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.118-1 (2026-11-20) x86_64 GNU/Linux
+PRETTY_NAME="Debian GNU/Linux 13 (trixie)"
+## virtualisation
+vmware
+## cpu / memory
+4
+model name	: AMD EPYC 7H12 64-Core Processor
+               total        used        free      shared  buff/cache   available
+Mem:            3921         434        3372           0         325        3486
+Swap:              0           0           0
+## interface used for the default route: ens192
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+ens192           UP             89.251.18.56/25 fe80::250:56ff:feb6:5899/64 
+tailscale0       UNKNOWN        100.99.126.106/32 fd7a:115c:a1e0::8034:7e6b/128 fe80::33b7:2e2e:3546:6015/64 
+default via 89.251.18.1 dev ens192 proto static 
+89.251.18.0/25 dev ens192 proto kernel scope link src 89.251.18.56 
+fd7a:115c:a1e0::8034:7e6b dev tailscale0 proto kernel metric 256 pref medium
+fe80::/64 dev ens192 proto kernel metric 256 pref medium
+fe80::/64 dev tailscale0 proto kernel metric 256 pref medium
+## NIC driver
+driver: e1000e
+version: 6.12.118+deb13-amd64
+firmware-version: 1.8-0
+expansion-rom-version: 
+bus-info: 0000:0b:00.0
+supports-statistics: yes
+supports-test: yes
+supports-eeprom-access: yes
+supports-register-dump: yes
+supports-priv-flags: yes
+## NIC ring/offload
+Ring parameters for ens192:
+Pre-set maximums:
+RX:			4096
+RX Mini:		n/a
+RX Jumbo:		n/a
+TX:			4096
+TX push buff len:	n/a
+Current hardware settings:
+RX:			256
+RX Mini:		n/a
+RX Jumbo:		n/a
+TX:			256
+RX Buf Len:		n/a
+CQE Size:		n/a
+TX Push:		off
+RX Push:		off
+TX push buff len:	n/a
+TCP data split:		n/a
+scatter-gather: on
+	tx-scatter-gather: on
+	tx-scatter-gather-fraglist: off [fixed]
+generic-receive-offload: on
+large-receive-offload: off [fixed]
+## kernel network buffers
+net.core.rmem_max = 212992
+net.core.rmem_default = 212992
+net.core.netdev_max_backlog = 1000
+net.ipv4.udp_mem = 90681	120911	181362
+## listening UDP/TCP sockets
+UNCONN 0      0      0.0.0.0:41641 0.0.0.0:*
+UNCONN 0      0         [::]:41641    [::]:*
+LISTEN 0      128                                   0.0.0.0:22009 0.0.0.0:*
+LISTEN 0      4096                100.99.126.106%tailscale0:61525 0.0.0.0:*
+LISTEN 0      128                                      [::]:22009    [::]:*
+LISTEN 0      4096   [fd7a:115c:a1e0::8034:7e6b]%tailscale0:63734    [::]:*
+## firewall on the server (sudo)
+inactive
+# Warning: table ip filter is managed by iptables-nft, do not touch!
+table ip filter {
+	chain ts-input {
+		ip saddr 100.99.126.106 iifname "lo" counter packets 0 bytes 0 accept
+		iifname "tailscale0" counter packets 33282 bytes 42985873 accept
+		udp dport 41641 counter packets 36690 bytes 45875176 accept
+		ip saddr 100.115.92.0/23 iifname != "tailscale0" counter packets 0 bytes 0 return
+		ip saddr 100.64.0.0/10 iifname != "tailscale0" counter packets 0 bytes 0 drop
+	}
+
+	chain ts-forward {
+		iifname "tailscale0" counter packets 0 bytes 0 meta mark set mark and 0xff00ffff xor 0x40000
+		meta mark & 0x00ff0000 == 0x00040000 counter packets 0 bytes 0 accept
+		ip saddr 100.64.0.0/10 oifname "tailscale0" counter packets 0 bytes 0 drop
+		oifname "tailscale0" counter packets 0 bytes 0 accept
+	}
+
+	chain INPUT {
+		type filter hook input priority filter; policy accept;
+		counter packets 357261 bytes 565540549 jump ts-input
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+		counter packets 0 bytes 0 jump ts-forward
+	}
+}
+# Warning: table ip nat is managed by iptables-nft, do not touch!
+table ip nat {
+	chain ts-postrouting {
+		meta mark & 0x00ff0000 == 0x00040000 counter packets 0 bytes 0 masquerade
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		counter packets 1469 bytes 136972 jump ts-postrouting
+	}
+}
+# Warning: table ip6 filter is managed by iptables-nft, do not touch!
+table ip6 filter {
+	chain ts-input {
+		ip6 saddr fd7a:115c:a1e0::8034:7e6b iifname "lo" counter packets 0 bytes 0 accept
+		iifname "tailscale0" counter packets 0 bytes 0 accept
+		udp dport 41641 counter packets 0 bytes 0 accept
+	}
+
+	chain ts-forward {
+		iifname "tailscale0" counter packets 0 bytes 0 meta mark set mark and 0xff00ffff xor 0x40000
+		meta mark & 0x00ff0000 == 0x00040000 counter packets 0 bytes 0 accept
+		oifname "tailscale0" counter packets 0 bytes 0 accept
+	}
+
+	chain INPUT {
+		type filter hook input priority filter; policy accept;
+		counter packets 0 bytes 0 jump ts-input
+	}
+
+	chain FORWARD {
+		type filter hook forward priority filter; policy accept;
+		counter packets 0 bytes 0 jump ts-forward
+	}
+}
+# Warning: table ip6 nat is managed by iptables-nft, do not touch!
+table ip6 nat {
+	chain ts-postrouting {
+		meta mark & 0x00ff0000 == 0x00040000 counter packets 0 bytes 0 # Warning: XT target MASQUERADE not found
+xt target "MASQUERADE"
+	}
+
+	chain POSTROUTING {
+		type nat hook postrouting priority srcnat; policy accept;
+		counter packets 0 bytes 0 jump ts-postrouting
+	}
+}
+# Warning: table ip mangle is managed by iptables-nft, do not touch!
+table ip mangle {
+	chain PREROUTING {
+		type filter hook prerouting priority mangle; policy accept;
+		ct state related,established ct mark and 0xff0000 != 0x0 counter packets 7057 bytes 4250381 meta mark set ct mark and 0xff0000
+	}
+
+	chain OUTPUT {
+		type route hook output priority mangle; policy accept;
+		ct state new meta mark & 0x00ff0000 != 0x00000000 counter packets 1400 bytes 143416 ct mark set mark and 0xff0000
+	}
+}
+# Warning: table ip6 mangle is managed by iptables-nft, do not touch!
+table ip6 mangle {
+	chain PREROUTING {
+		type filter hook prerouting priority mangle; policy accept;
+		ct state related,established ct mark and 0xff0000 != 0x0 counter packets 0 bytes 0 meta mark set ct mark and 0xff0000
+	}
+
+	chain OUTPUT {
+		type route hook output priority mangle; policy accept;
+		ct state new meta mark & 0x00ff0000 != 0x00000000 counter packets 0 bytes 0 ct mark set mark and 0xff0000
+	}
+}
+# Generated by iptables-save v1.8.11 (nf_tables) on Sun Nov 29 20:45:09 2026
+*mangle
+:PREROUTING ACCEPT [357365:565546746]
+:INPUT ACCEPT [0:0]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [196845:714376123]
+:POSTROUTING ACCEPT [0:0]
+-A PREROUTING -m conntrack --ctstate RELATED,ESTABLISHED -m connmark ! --mark 0x0/0xff0000 -j CONNMARK --restore-mark --nfmask 0xff0000 --ctmask 0xff0000
+-A OUTPUT -m conntrack --ctstate NEW -m mark ! --mark 0x0/0xff0000 -j CONNMARK --save-mark --nfmask 0xff0000 --ctmask 0xff0000
+COMMIT
+# Completed on Sun Nov 29 20:45:09 2026
+# Generated by iptables-save v1.8.11 (nf_tables) on Sun Nov 29 20:45:09 2026
+*filter
+:INPUT ACCEPT [287306:476681163]
+:FORWARD ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:ts-forward - [0:0]
+:ts-input - [0:0]
+-A INPUT -j ts-input
+-A FORWARD -j ts-forward
+-A ts-forward -i tailscale0 -j MARK --set-xmark 0x40000/0xff0000
+-A ts-forward -m mark --mark 0x40000/0xff0000 -j ACCEPT
+-A ts-forward -s 100.64.0.0/10 -o tailscale0 -j DROP
+-A ts-forward -o tailscale0 -j ACCEPT
+-A ts-input -s 100.99.126.106/32 -i lo -j ACCEPT
+-A ts-input -i tailscale0 -j ACCEPT
+-A ts-input -p udp -m udp --dport 41641 -j ACCEPT
+-A ts-input -s 100.115.92.0/23 ! -i tailscale0 -j RETURN
+-A ts-input -s 100.64.0.0/10 ! -i tailscale0 -j DROP
+COMMIT
+# Completed on Sun Nov 29 20:45:09 2026
+# Generated by iptables-save v1.8.11 (nf_tables) on Sun Nov 29 20:45:09 2026
+*nat
+:PREROUTING ACCEPT [0:0]
+:INPUT ACCEPT [0:0]
+:OUTPUT ACCEPT [0:0]
+:POSTROUTING ACCEPT [1470:137045]
+:ts-postrouting - [0:0]
+-A POSTROUTING -j ts-postrouting
+-A ts-postrouting -m mark --mark 0x40000/0xff0000 -j MASQUERADE
+COMMIT
+# Completed on Sun Nov 29 20:45:09 2026
+## iperf3
+iperf 3.18 (cJSON 1.7.15)
+Linux 89-251-18-56.verisunucu.net 6.12.118+deb13-amd64 #1 SMP PREEMPT_DYNAMIC Debian 6.12.118-1 (2026-11-20) x86_64
+Optional features available: CPU affinity setting, IPv6 flow label, SCTP, TCP congestion algorithm setting, sendfile / zerocopy, socket pacing, authentication, bind to device, support IPv4 don't fragment, POSIX threads

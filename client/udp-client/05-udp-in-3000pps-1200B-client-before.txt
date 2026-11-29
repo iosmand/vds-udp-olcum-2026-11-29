@@ -1,0 +1,8 @@
+2026-11-29T17:46:40.389552468Z
+2: enp11s0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500 qdisc fq_codel state UP mode DEFAULT group default qlen 1000
+    link/ether 34:5a:60:73:bf:0f brd ff:ff:ff:ff:ff:ff
+    RX:   bytes  packets errors dropped  missed   mcast           
+    30025780859 25257580      0       0     285  170361 
+    TX:   bytes  packets errors dropped carrier collsns           
+     5497196645 10013411      0       7       0       0 
+    altname enx345a6073bf0f
